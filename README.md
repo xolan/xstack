@@ -17,7 +17,7 @@ plugins/
 
 | Plugin | What it does |
 |--------|--------------|
-| `self-review` | Blind adversarial council reviews of the current branch/PR/worktree, fixing and re-reviewing until the council is satisfied or every member clears a score gate, then posting a summary to the PR. Requires `council` and `leaving-pr-comments`. |
+| `self-review` | Blind adversarial council reviews of the current branch/PR/worktree, fixing and re-reviewing until the council is satisfied or every member clears a score gate, then posting a summary to the PR and labeling it `ready-for-human`. Requires `council` and `leaving-pr-comments`. |
 
 ## Requirements
 
@@ -77,7 +77,8 @@ plugins and their dependencies, and to turn them on or off for each harness.
   same round: "self review until 9/10". Members never learn the gate.
   Reviewers treat coverage-padding tests as findings, and the loop only adds
   tests that guard a real failure. When the council passes, it posts a summary
-  comment to the PR on your behalf (without the gate). You can
+  comment to the PR on your behalf (without the gate) and adds the
+  `ready-for-human` label. You can
   name a different scope (PR, branch, range, or paths) or different council
   members.
 

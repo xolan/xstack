@@ -4,7 +4,8 @@ description: >-
   Trigger this if the user says 'self review'. Runs blind adversarial council
   reviews of the current branch/PR/worktree and keeps fixing and re-reviewing
   until the council is satisfied, or until every member scores at least the
-  user's gate (e.g. "self review until 9/10"), then posts a summary to the PR.
+  user's gate (e.g. "self review until 9/10"), then posts a summary to the PR and labels it
+  `ready-for-human`.
 argument-hint: "[until N/10] [scope]"
 ---
 
@@ -174,8 +175,11 @@ reply only.
 
    Council's rule against posting a comment applies to its table. It does not
    stop this summary.
-3. Leave the gate out of the comment and the description. A later self review
-   of the same PR would let members read it.
 
-After posting, confirm that GitHub returned the comment URL, and give it to
-the user.
+   Confirm that GitHub returned the comment URL, and give it to the user.
+3. Once the comment is posted, add the `ready-for-human` label to the PR. If
+   the repo does not have that label yet, create it first. Then check that the
+   PR shows the label. If posting the comment failed, do not add the label.
+
+Leave the gate out of the comment and the description. A later self review of
+the same PR would let members read it.
