@@ -1,0 +1,4 @@
+interface:
+  display_name: "Self Review"
+  short_description: "Blind council review-and-fix loop on the current branch"
+  default_prompt: "Use $self-review to review this branch with the council until it is satisfied."

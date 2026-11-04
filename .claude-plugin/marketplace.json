@@ -11,7 +11,7 @@
     {
       "name": "self-review",
       "source": "./plugins/self-review",
-      "description": "Self review: have the agent critically review its own work before handing it back.",
+      "description": "Self review: blind adversarial council reviews of the current branch, fixing and re-reviewing until the council is satisfied or every member clears a score gate (e.g. until 9/10). Requires the council skill from t3dotgg/tstack.",
       "category": "developer-tools"
     }
   ]

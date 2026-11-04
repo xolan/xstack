@@ -1,7 +1,7 @@
 {
   "name": "self-review",
-  "version": "0.1.0",
-  "description": "Self review: have the agent critically review its own work before handing it back.",
+  "version": "0.2.0",
+  "description": "Self review: blind adversarial council reviews of the current branch, fixing and re-reviewing until the council is satisfied or every member clears a score gate (e.g. until 9/10). Requires the council skill from t3dotgg/tstack.",
   "author": {
     "name": "Jonas Svarvaa",
     "email": "jonas@fyr.ai"
@@ -11,7 +11,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Self Review",
-    "shortDescription": "Critically review your own work before handing it back",
+    "shortDescription": "Blind council review-and-fix loop on the current branch",
     "developerName": "Jonas Svarvaa",
     "category": "Coding"
   }

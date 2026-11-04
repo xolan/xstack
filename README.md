@@ -17,7 +17,22 @@ plugins/
 
 | Plugin | What it does |
 |--------|--------------|
-| `self-review` | Have the agent critically review its own work before handing it back. *(WIP)* |
+| `self-review` | Blind adversarial council reviews of the current branch/PR/worktree, fixing and re-reviewing until the council is satisfied or every member clears a score gate. Requires `council`. |
+
+## Requirements
+
+- `self-review` uses the [`council`](https://github.com/t3dotgg/tstack/tree/main/skills/council)
+  skill from t3dotgg/tstack. Install it separately:
+  ```bash
+  git clone https://github.com/t3dotgg/tstack
+  cp -R tstack/skills/council ~/.claude/skills/   # Claude Code
+  cp -R tstack/skills/council ~/.codex/skills/    # Codex
+  ```
+- The default council (Opus and Sonnet at medium effort, GPT Sol and GPT Terra
+  at high) spans Claude and OpenAI. That works best in
+  [T3 Code](https://github.com/pingdotgg/t3code) via `delegate_task`.
+  Elsewhere, the skill uses native subagents and asks you about any member the
+  harness can't run.
 
 ## Install
 
@@ -45,8 +60,14 @@ codex plugin add self-review@xstack
 
 ## Usage
 
-- **`self-review`** — run `/self-review` (Claude Code) or `$self-review` (Codex),
-  or ask the agent to "self review" its work.
+- **`self-review`** — say "self review". This reviews the whole branch diff
+  against its base plus uncommitted work, and loops until the council is
+  satisfied. Add a gate to loop until every member scores at least N in the
+  same round: "self review until 9/10". Members never learn the gate.
+  Reviewers treat coverage-padding tests as findings, and the loop only adds
+  tests that guard a real failure. You can
+  name a different scope (PR, branch, range, or paths) or different council
+  members.
 
 ## Update
 
