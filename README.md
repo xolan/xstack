@@ -28,6 +28,8 @@ plugins/
   cp -R tstack/skills/council ~/.claude/skills/   # Claude Code
   cp -R tstack/skills/council ~/.codex/skills/    # Codex
   ```
+  Or install it with [xolkit](#xolkit). Pick **`t3dotgg/tstack/council`**,
+  because other skills on skills.sh have the same name.
 - The default council (Opus and Sonnet at medium effort, GPT Sol and GPT Terra
   at high) spans Claude and OpenAI. That works best in
   [T3 Code](https://github.com/pingdotgg/t3code) via `delegate_task`.
@@ -57,6 +59,13 @@ git config --global url."https://github.com/".insteadOf git@github.com:
 codex plugin marketplace add https://github.com/xolan/xstack.git
 codex plugin add self-review@xstack
 ```
+
+### xolkit
+
+[xolkit](https://github.com/xolan/xolkit) is a desktop app that manages
+plugins, skills, and MCP servers across harnesses (Claude Code and Codex) from
+one place. Use it instead of the commands above to install and update xstack's
+plugins and their dependencies, and to turn them on or off for each harness.
 
 ## Usage
 
