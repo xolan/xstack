@@ -1,0 +1,11 @@
+{
+  "name": "self-review",
+  "version": "0.1.0",
+  "description": "Self review: have the agent critically review its own work before handing it back.",
+  "author": {
+    "name": "Jonas Svarvaa",
+    "email": "jonas@fyr.ai"
+  },
+  "homepage": "https://github.com/xolan/xstack",
+  "repository": "https://github.com/xolan/xstack.git"
+}

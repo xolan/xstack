@@ -1,0 +1,20 @@
+{
+  "name": "xstack",
+  "interface": {
+    "displayName": "xstack"
+  },
+  "plugins": [
+    {
+      "name": "self-review",
+      "source": {
+        "source": "local",
+        "path": "./plugins/self-review"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "developer-tools"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "xstack",
+  "owner": {
+    "name": "Jonas Svarvaa",
+    "email": "jonas@fyr.ai"
+  },
+  "metadata": {
+    "description": "Jonas's personal Claude Code + Codex plugin marketplace."
+  },
+  "plugins": [
+    {
+      "name": "self-review",
+      "source": "./plugins/self-review",
+      "description": "Self review: have the agent critically review its own work before handing it back.",
+      "category": "developer-tools"
+    }
+  ]
+}
