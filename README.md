@@ -17,19 +17,21 @@ plugins/
 
 | Plugin | What it does |
 |--------|--------------|
-| `self-review` | Blind adversarial council reviews of the current branch/PR/worktree, fixing and re-reviewing until the council is satisfied or every member clears a score gate. Requires `council`. |
+| `self-review` | Blind adversarial council reviews of the current branch/PR/worktree, fixing and re-reviewing until the council is satisfied or every member clears a score gate, then posting a summary to the PR. Requires `council` and `leaving-pr-comments`. |
 
 ## Requirements
 
-- `self-review` uses the [`council`](https://github.com/t3dotgg/tstack/tree/main/skills/council)
-  skill from t3dotgg/tstack. Install it separately:
+- `self-review` uses two skills from t3dotgg/tstack:
+  [`council`](https://github.com/t3dotgg/tstack/tree/main/skills/council) and
+  [`leaving-pr-comments`](https://github.com/t3dotgg/tstack/tree/main/skills/leaving-pr-comments).
+  Install them separately:
   ```bash
   git clone https://github.com/t3dotgg/tstack
-  cp -R tstack/skills/council ~/.claude/skills/   # Claude Code
-  cp -R tstack/skills/council ~/.codex/skills/    # Codex
+  cp -R tstack/skills/{council,leaving-pr-comments} ~/.claude/skills/   # Claude Code
+  cp -R tstack/skills/{council,leaving-pr-comments} ~/.codex/skills/    # Codex
   ```
-  Or install it with [xolkit](#xolkit). Pick **`t3dotgg/tstack/council`**,
-  because other skills on skills.sh have the same name.
+  Or install them with [xolkit](#xolkit). Pick the `t3dotgg/tstack/...`
+  versions, because other skills on skills.sh have the same names.
 - The default council (Opus and Sonnet at medium effort, GPT Sol and GPT Terra
   at high) spans Claude and OpenAI. That works best in
   [T3 Code](https://github.com/pingdotgg/t3code) via `delegate_task`.
@@ -74,7 +76,8 @@ plugins and their dependencies, and to turn them on or off for each harness.
   satisfied. Add a gate to loop until every member scores at least N in the
   same round: "self review until 9/10". Members never learn the gate.
   Reviewers treat coverage-padding tests as findings, and the loop only adds
-  tests that guard a real failure. You can
+  tests that guard a real failure. When the council passes, it posts a summary
+  comment to the PR on your behalf (without the gate). You can
   name a different scope (PR, branch, range, or paths) or different council
   members.
 

@@ -4,7 +4,7 @@ description: >-
   Trigger this if the user says 'self review'. Runs blind adversarial council
   reviews of the current branch/PR/worktree and keeps fixing and re-reviewing
   until the council is satisfied, or until every member scores at least the
-  user's gate (e.g. "self review until 9/10").
+  user's gate (e.g. "self review until 9/10"), then posts a summary to the PR.
 argument-hint: "[until N/10] [scope]"
 ---
 
@@ -14,9 +14,12 @@ Arguments: $ARGUMENTS
 
 Run review-and-fix rounds on your own work using the `council` skill
 (t3dotgg/tstack). Load `council` and follow it, with the changes below. Where
-this skill and `council` disagree, this skill wins. If `council` is not
-installed, stop and tell the user to install it from
-https://github.com/t3dotgg/tstack. Do not improvise a replacement.
+this skill and `council` disagree, this skill wins. You will also need
+`leaving-pr-comments` (t3dotgg/tstack) to post the summary at the end.
+
+Check for both skills before round 1. If either is missing, stop and tell the
+user to install it from https://github.com/t3dotgg/tstack. Do not improvise a
+replacement.
 
 ## Parse the request
 
@@ -140,13 +143,39 @@ already commits as it works.
 
 ## Report
 
-When the loop ends, report:
+When the loop ends, report to the user:
 
 - the number of rounds and council's per-member score table,
 - the fixes you made,
 - the findings you rejected, and why,
 - anything still open.
 
-You can mention the gate to the user here. Then follow council's rule for the
-PR: if a PR is open, edit its description to add the table, without the gate.
-Otherwise give the table in the reply only.
+You can mention the gate to the user here.
+
+## Post to the PR
+
+Post only when the loop passed: every member cleared the gate, or, without a
+gate, every member was satisfied. If the loop stopped any other way, do not
+post anything.
+
+The PR is the one you reviewed: an open PR for the branch in scope, or the PR
+the user named. If there is no PR, skip this section and give the table in the
+reply only.
+
+1. Follow council's rule and edit the PR description to add its results table.
+2. Load `leaving-pr-comments` and post one top-level PR comment on the user's
+   behalf, using its attribution and style. Do not open a review. The comment
+   covers:
+   - that the council passed, in how many rounds, and the commit it reviewed,
+   - council's per-member score table,
+   - the main fixes, in one line each,
+   - rejected findings and why, in one line each,
+   - anything still open.
+
+   Council's rule against posting a comment applies to its table. It does not
+   stop this summary.
+3. Leave the gate out of the comment and the description. A later self review
+   of the same PR would let members read it.
+
+After posting, confirm that GitHub returned the comment URL, and give it to
+the user.
