@@ -1,6 +1,6 @@
 {
   "name": "self-review",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Self review: blind adversarial council reviews of the current branch, fixing and re-reviewing until the council is satisfied or every member clears a score gate (e.g. until 9/10), then posting a summary to the PR and labeling it ready-for-human. Requires the council and leaving-pr-comments skills from t3dotgg/tstack.",
   "author": {
     "name": "Jonas Svarvaa",

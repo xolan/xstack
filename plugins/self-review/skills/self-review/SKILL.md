@@ -51,12 +51,29 @@ This replaces council's default of three models from three providers.
 
 - **In T3 Code:** call `orchestrator_capabilities` to resolve each model, then
   start one `delegate_task` per member, all in parallel. Pass the effort in
-  the target options. Every round starts new delegates. Never reuse an earlier
-  delegate thread.
+  the target options.
 - **Elsewhere:** use the harness's own subagents for each member it can run on
   the right model and effort.
 - **A member is unavailable:** do not swap in another model. Tell the user
   which members could not run and why, and ask how to continue.
+
+### Fresh context, every time
+
+Every review subagent starts with fresh context: a new session that knows only
+its brief. This covers every member in every round, including any extra review
+subagent you start.
+
+- Start a new session for each member in each round. Never continue, message,
+  resume, or re-prompt an earlier session or delegate thread, even the same
+  member's from the previous round.
+- Never use a subagent type that inherits your conversation, such as a fork.
+  Your conversation holds the user's request, so a fork would see the gate.
+- Members do not share a session with each other.
+- If the harness can only continue an existing session, it cannot give fresh
+  context. Treat that member as unavailable.
+
+Anything a member needs from an earlier round goes in its new brief. See
+item 3 under "Member brief".
 
 Reviews are read-only. Members must not edit files, commit, push, or comment
 on the PR.
