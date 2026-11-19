@@ -76,6 +76,8 @@ plugins and their dependencies, and to turn them on or off for each harness.
   satisfied. Add a gate to loop until every member scores at least N in the
   same round: "self review until 9/10". Members never learn the gate.
   Every reviewer runs in a fresh session with no earlier context, every round.
+  The orchestrator may ask a member plainly why it did not score higher, but
+  never names a target score.
   Reviewers treat coverage-padding tests as findings, and the loop only adds
   tests that guard a real failure. When the council passes, it posts a summary
   comment to the PR on your behalf (without the gate) and adds the

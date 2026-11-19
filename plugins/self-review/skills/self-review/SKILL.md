@@ -64,8 +64,10 @@ its brief. This covers every member in every round, including any extra review
 subagent you start.
 
 - Start a new session for each member in each round. Never continue, message,
-  resume, or re-prompt an earlier session or delegate thread, even the same
-  member's from the previous round.
+  resume, or re-prompt a session or delegate thread from an earlier round,
+  even the same member's. The one exception is the follow-up question in
+  "Ask why not higher", which goes to the member's session from the current
+  round.
 - Never use a subagent type that inherits your conversation, such as a fork.
   Your conversation holds the user's request, so a fork would see the gate.
 - Members do not share a session with each other.
@@ -93,6 +95,25 @@ Members must never learn the gate. They should also not be able to guess it.
   forwarding it.
 - Wait until the loop is over to write council's results table into the PR
   description, so members cannot read earlier scores during the loop.
+
+## Ask why not higher
+
+After a member returns its score, you can ask it plainly why it did not give a
+higher score. Send this to the same member's session from the current round,
+for example: "You gave this N/10. What keeps it from a higher score?" Here N is
+the score that member just gave.
+
+- Name only the member's own score from this round. Never name a target
+  score, the gate, or a number to reach, and never ask "why not 9?" or
+  anything else that points at the gate.
+- Do not mention other members' scores or scores from earlier rounds.
+- Ask the question the same way every time, whatever the score. Do not ask
+  only the members who scored low, or members will learn where the bar is.
+- Treat the answer as more findings for this round. It does not change the
+  score. Only the `Score: N/10` line from the review counts.
+- If the harness cannot send a message to a running or finished session,
+  skip the follow-up. Do not start a new session to ask it, because that
+  session has not seen the review.
 
 ## Member brief
 
@@ -137,7 +158,8 @@ maintain, and it protects nothing.
    known issues, and run the relevant checks.
 2. Run every member in parallel and collect what they return. Read the score
    from each `Score: N/10` line. A missing or unreadable score counts as a
-   failed gate. Never invent a score.
+   failed gate. Never invent a score. If you want to know what holds a score
+   back, ask the member as "Ask why not higher" describes.
 3. Check whether you are done:
    - **With a gate:** done when every member scored at least the gate in the
      same round.
