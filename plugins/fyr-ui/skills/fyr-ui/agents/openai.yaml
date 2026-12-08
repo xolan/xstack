@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fyr UI"
+  short_description: "Calm, honest lightkeeper screens on the house design system"
+  default_prompt: "Use $fyr-ui to design or critique this lightkeeper screen."
