@@ -15,6 +15,18 @@
         "authentication": "ON_INSTALL"
       },
       "category": "developer-tools"
+    },
+    {
+      "name": "fyr-ui",
+      "source": {
+        "source": "local",
+        "path": "./plugins/fyr-ui"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "design"
     }
   ]
 }

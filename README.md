@@ -13,11 +13,16 @@ plugins/
     .claude-plugin/plugin.json         # Claude Code plugin manifest
     .codex-plugin/plugin.json          # Codex plugin manifest
     skills/self-review/SKILL.md        # the skill (shared by both)
+  fyr-ui/
+    .claude-plugin/plugin.json
+    .codex-plugin/plugin.json
+    skills/fyr-ui/SKILL.md             # plus references/ and NOTICE.md
 ```
 
 | Plugin | What it does |
 |--------|--------------|
 | `self-review` | Blind adversarial council reviews of the current branch/PR/worktree, fixing and re-reviewing until the council is satisfied or every member clears a score gate, then posting a summary to the PR and labeling it `ready-for-human`. Requires `council` and `leaving-pr-comments`. |
+| `fyr-ui` | Design rules for Fyr's lightkeeper frontend: calm, honest dashboards, widgets, analytics pages and reports built on lightkeeper's own tokens and components, with a build flow, a critique flow and a QA pass. Adapted from [joy-dashboards](https://github.com/masudurui/joy-dashboards-skill) and [dashboard-design](https://github.com/abdiraimov-otabek/dashboard-design-skill) (both MIT). |
 
 ## Requirements
 
@@ -53,6 +58,7 @@ git config --global url."https://github.com/".insteadOf git@github.com:
 ```
 /plugin marketplace add xolan/xstack
 /plugin install self-review@xstack
+/plugin install fyr-ui@xstack
 ```
 
 ### Codex
@@ -60,6 +66,7 @@ git config --global url."https://github.com/".insteadOf git@github.com:
 ```bash
 codex plugin marketplace add https://github.com/xolan/xstack.git
 codex plugin add self-review@xstack
+codex plugin add fyr-ui@xstack
 ```
 
 ### xolkit
@@ -84,6 +91,13 @@ plugins and their dependencies, and to turn them on or off for each harness.
   `ready-for-human` label. You can
   name a different scope (PR, branch, range, or paths) or different council
   members.
+- **`fyr-ui`**: loads on its own when you build, redesign or critique a
+  lightkeeper screen (a view, a dashboard widget, an analytics page, a report
+  or PDF/email layout), or type `/fyr-ui`. Building runs seven steps, from
+  naming the screen's question to a QA pass with known totals and
+  screenshots. Asking "does this look right?" gets a ranked critique:
+  honesty first, then salience, hierarchy, house drift, words, polish. The
+  lightkeeper codebase wins over the skill where they disagree.
 
 ## Update
 

@@ -1,0 +1,11 @@
+{
+  "name": "fyr-ui",
+  "version": "0.1.0",
+  "description": "Fyr UI: design rules for Fyr's lightkeeper frontend. Calm, honest dashboards, widgets, analytics pages and reports built on lightkeeper's own tokens and components, with a build flow, a critique flow and a QA pass. Adapted from joy-dashboards and dashboard-design (MIT).",
+  "author": {
+    "name": "Jonas Svarvaa",
+    "email": "jonas@fyr.ai"
+  },
+  "homepage": "https://github.com/xolan/xstack",
+  "repository": "https://github.com/xolan/xstack.git"
+}
