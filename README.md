@@ -1,6 +1,6 @@
 # xstack
 
-A private plugin **marketplace for Claude Code and Codex**. Each plugin ships one
+A personal plugin **marketplace for Claude Code and Codex**. Each plugin ships one
 shared `skills/` directory plus a manifest for each tool.
 
 ## Layout
@@ -44,14 +44,6 @@ plugins/
   harness can't run.
 
 ## Install
-
-This is a **private** repo, so both tools clone it with your own git credentials.
-If you clone over SSH by default, set this once per machine so the `owner/repo`
-shorthand doesn't hang:
-
-```bash
-git config --global url."https://github.com/".insteadOf git@github.com:
-```
 
 ### Claude Code
 
@@ -107,3 +99,8 @@ Edit, commit, push. Then on each machine:
 /plugin marketplace update xstack                # Claude Code
 codex plugin marketplace upgrade xstack          # Codex
 ```
+
+## License
+
+[MIT](LICENSE). `fyr-ui` adapts two MIT-licensed skills; their notices are in
+[`plugins/fyr-ui/skills/fyr-ui/NOTICE.md`](plugins/fyr-ui/skills/fyr-ui/NOTICE.md).
