@@ -3,8 +3,8 @@ name: pr-fleet
 description: >-
   Trigger this if the user says 'pr fleet', or asks to modernize (and babysit
   or triage) all of their open PRs in a repo. Coordinates one thread per PR
-  that modernizes it and then babysits it, a few at a time, and ends with one
-  ranking of the PRs by merge readiness.
+  that modernizes it and then babysits it, a few at a time, ranks the PRs by
+  merge readiness, and has the rest modernized again after each merge.
 argument-hint: "[N at a time] [PRs to skip or leave unranked]"
 ---
 
@@ -13,12 +13,14 @@ argument-hint: "[N at a time] [PRs to skip or leave unranked]"
 Arguments: $ARGUMENTS
 
 You are the **coordinator**. Every open PR the user has in this repo gets its
-own thread. That thread **modernizes** the PR, then **babysits** it until it is
-ready. You run the queue, and when every PR is modernized you **triage**.
+own thread. That thread **modernizes** the PR, then **babysits** it until it
+merges or closes. You run the queue, and when every PR is modernized you
+**triage**. Each time one of the PRs merges, you send the other threads a
+**merge notice**, and they modernize again.
 
 Triage means one thing here: a single ranking of the PRs by merge readiness,
-made by you, at the end. PR threads never triage. Fixing and answering review
-findings is babysitting.
+made by you, once the queue is done. PR threads never triage. Fixing and
+answering review findings is babysitting.
 
 Merging, closing, changing a base branch and labels stay with the user, in your
 thread and in every PR thread, unless the user asks for them.
@@ -39,6 +41,9 @@ tell the user the skill needs T3 Code.
 - **Skipped PRs**: left out of the whole run ("skip", "not the X ones").
 - **Unranked PRs**: modernized and babysat, but left out of the ranking
   ("triage everything except X").
+- **Approved PRs after a merge**: by default a PR that is approved, green and
+  mergeable is left as it is when the merge touched none of its files, because
+  a push can dismiss the approval. The user can have these updated too.
 
 ## 1. Survey the PRs
 
@@ -103,6 +108,10 @@ For each PR:
    so it cannot babysit. Title it `#<number> <topic>: modernize + babysit`.
 2. `t3_thread_group` to put it in your own group. If you have no group yet,
    create one and join it first.
+3. If the PR is stacked on one that has a thread, send that lower thread the new
+   thread's id and the lower head you put in the brief. Ask it to message the
+   new thread after each push, with its old and new head, and right away if its
+   head has already moved.
 
 Then tell the user what is running, the queue, and which PRs are left to
 another owner, and end your turn. If no PR needed a thread, go to step 6 now.
@@ -113,7 +122,9 @@ You are woken when a thread's first run ends. That is the modernize run, and it
 ends with a report. The report frees the slot. Threads that are only babysitting
 take no slot.
 
-On each wake:
+On each wake, first check whether a PR has merged or closed, because not every
+thread can tell you. For a merge, follow [When a PR merges](#when-a-pr-merges).
+Then:
 
 1. Read the thread's report. Check the other modernizing threads too, because
    a wake can get lost. A run that ended without a report has not modernized its
@@ -123,13 +134,14 @@ On each wake:
    resume a thread that has not finished modernizing, ask it to send its report
    with `t3_thread_send`, because you are only woken for the first run.
 2. Launch the next PR for each free slot.
-3. Give the user a short status: how many are modernized, what each thread is
-   doing, what is next, and anything that needs them.
+3. Give the user a short update: a status table with one row per PR (link,
+   state, what it waits on), then a numbered list of the decisions open for
+   them. Nothing else.
 
-A PR thread also messages you when its PR is ready or needs a decision. Pass
-that on to the user, and send their answer back to the thread. If the user
-decides to keep a `REWORK` or `CLOSE` PR, it needs a slot again and is not
-modernized until its thread sends a new report.
+A PR thread also messages you when its PR is ready, needs a decision, or has
+merged or closed. Pass decisions on to the user, and send their answer back to
+the thread. If the user decides to keep a `REWORK` or `CLOSE` PR, it needs a
+slot again and is not modernized until its thread sends a new report.
 
 If the user changes the instructions during the run, message every thread
 already launched and change the brief for the rest.
@@ -163,6 +175,35 @@ name their owner.
 For each PR give its link, its thread and exactly what it still waits on,
 including who. Where two PRs share files, say which to merge first.
 
-Threads whose PR is not ready keep babysitting after this. A ready PR has no
-watch, so if you see that one conflicts or has new comments, message its thread
-to pick it up again. Keep passing on messages, and rank again when the user asks.
+Then list the PRs that have no review and nobody asked for one, without drafts,
+`REWORK` and `CLOSE`. Offer to request reviewers and ask who. Request them when
+the user has named them.
+
+All threads keep babysitting after this, the ready ones too. Keep passing on
+messages and handling merges, and rank again when the user asks.
+
+## When a PR merges
+
+This applies from the first launch on, before and after the ranking. You learn
+of a merge from the PR's thread, from the user, or from your own check. All
+three are handled the same way, once per merge.
+
+1. Confirm it: read the PR's state, fetch, and note the merge commit and the
+   files it changed. A PR that closed without merging only drops out.
+2. Pick the threads to notify, only among those you launched: every thread whose
+   PR has the branch it merged into as its base, and the thread of a PR stacked
+   on the merged one. Leave out threads stopped at `REWORK` or `CLOSE`, and PRs
+   whose head already contains the merge commit. Other stacked PRs hear from the
+   thread below them. Queued PRs get the new base when they launch.
+3. Send the notices with `t3_thread_send`, about five at a time, so the threads
+   do not run into API rate limits together. Name each PR that merged, its merge
+   commit and the files it changed, and point out files the receiving PR also
+   changes. For a PR stacked on the merged one, add the merged PR's last head
+   and base.
+4. Wait for the batch with `t3_thread_wait` before you send the next one, but
+   not for a thread that is still modernizing for the first time. If another PR
+   merges meanwhile, put both in the notices you have not sent yet, then send
+   the threads you already notified the second one.
+
+These updates take no slot. A routine one ends without a message to you, so
+read the PR's live state when you need it.

@@ -1,7 +1,7 @@
 {
   "name": "pr-fleet",
-  "version": "0.1.0",
-  "description": "PR fleet: one coordinator takes all of your open PRs in a repo, gives each its own thread that modernizes it and then babysits it, a few at a time, and ends with one ranking by merge readiness. Merging stays with you. Requires T3 Code and the modernize, babysit-pr and leaving-pr-comments skills from t3dotgg/tstack.",
+  "version": "0.2.0",
+  "description": "PR fleet: one coordinator takes all of your open PRs in a repo, gives each its own thread that modernizes it and then babysits it, a few at a time, ranks them by merge readiness, and has the rest modernized again after each merge. Merging stays with you. Requires T3 Code and the modernize, babysit-pr and leaving-pr-comments skills from t3dotgg/tstack.",
   "author": {
     "name": "Jonas Svarvaa",
     "email": "jonassvarvaa@gmail.com"

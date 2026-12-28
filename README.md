@@ -32,7 +32,7 @@ plugins/
 | `self-review` | Blind adversarial council reviews of the current branch/PR/worktree, fixing and re-reviewing until the council is satisfied or every member clears a score gate, then posting a summary to the PR and labeling it `ready-for-human`. Requires `council` and `leaving-pr-comments`. |
 | `review-watch` | Council reviews of other people's PRs labeled `ready-for-human`, one at a time. Posts one review each on your behalf, remembers the reviewed commit, and reviews again when new commits or replies arrive. Requires `leaving-pr-comments`. |
 | `fyr-ui` | Design rules for Fyr's lightkeeper frontend: calm, honest dashboards, widgets, analytics pages and reports built on lightkeeper's own tokens and components, with a build flow, a critique flow and a QA pass. Adapted from [joy-dashboards](https://github.com/masudurui/joy-dashboards-skill) and [dashboard-design](https://github.com/abdiraimov-otabek/dashboard-design-skill) (both MIT). |
-| `pr-fleet` | One coordinator takes all of your open PRs in a repo, gives each its own thread that modernizes it and then babysits it, a few at a time, and ends with one ranking by merge readiness. Merging stays with you. Requires T3 Code, `modernize`, `babysit-pr` and `leaving-pr-comments`. |
+| `pr-fleet` | One coordinator takes all of your open PRs in a repo, gives each its own thread that modernizes it and then babysits it, a few at a time, ranks them by merge readiness, and has the rest modernized again after each merge. Merging stays with you. Requires T3 Code, `modernize`, `babysit-pr` and `leaving-pr-comments`. |
 
 ## Requirements
 
@@ -131,8 +131,13 @@ plugins and their dependencies, and to turn them on or off for each harness.
   alone any that another thread or schedule already works on, and starts one
   thread per PR, two modernizing at a time. Each thread rebases (or merges the
   base in, where the branch already works that way), then stays on its PR and
-  handles reviews and CI until it is ready. When all of them are modernized you
-  get one ranking by merge readiness, with what each PR still waits on.
+  handles reviews and CI until it merges or closes. When all of them are
+  modernized you get one ranking by merge readiness, with what each PR still
+  waits on, and an offer to request reviewers where nobody has been asked. Each
+  time one of the PRs merges, the other threads modernize again. PRs that are
+  approved, green and mergeable are left alone if the merge touched none of
+  their files, because a push can dismiss the approval. Say so if you want
+  those updated too.
   Change the pace or the set in the same message: "pr fleet, 3 at a time, skip
   the docs PRs, don't rank the migration". It never merges, closes, retargets
   or labels a PR unless you ask.
