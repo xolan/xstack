@@ -37,7 +37,13 @@ gh() { # stderr only when it fails, so hints do not flood the agent's context
   return "$rc"
 }
 need_pr() { [[ ${1:-} =~ ^[0-9]+$ ]] || die "$cmd needs a PR number"; }
-whoami_gh() { gh api user -q .login || die "gh is not signed in"; }
+whoami_gh() {
+  local me want
+  me=$(gh api user -q .login) || die "gh is not signed in"
+  want=$(jq -r '.login // empty' config.json)
+  [ -z "$want" ] || [ "$me" = "$want" ] || die "gh is signed in as $me, but this watch posts as $want"
+  echo "$me"
+}
 list() { gh api --paginate "$1" | jq -s 'add // []'; }
 save_state() { # jq args...
   jq "$@" state.json > state.json.tmp && mv state.json.tmp state.json
@@ -72,9 +78,9 @@ queue() {
   while IFS=$'\t' read -r n head activity title; do
     [ -n "$n" ] || continue
     last=$(jq -r --arg n "$n" '.[$n].head // empty' state.json)
-    # A council from an earlier tick may still be out. After 2 hours assume it died.
-    if [ -f "pr-$n/pending" ] && jq -e --arg head "$head" \
-      '.head == $head and (now - (.at | fromdate)) < 7200' "pr-$n/pending" >/dev/null; then
+    # A council from an earlier tick may still be reading pr-N/src, even if the head has moved
+    # since. After 2 hours assume it died.
+    if [ -f "pr-$n/pending" ] && jq -e '(now - (.at | fromdate)) < 7200' "pr-$n/pending" >/dev/null; then
       echo "$n PENDING since $(jq -r .at "pr-$n/pending")  $title"
     elif [ -z "$last" ]; then echo "$n NEW ${head:0:10}  $title"
     elif [ "$last" != "$head" ]; then echo "$n MOVED ${last:0:10}->${head:0:10}  $title"
@@ -86,6 +92,7 @@ queue() {
 prepare() {
   need_pr "${1:-}"
   local n=$1 pr head base last at src
+  whoami_gh >/dev/null
   at=$(date -u +%Y-%m-%dT%H:%M:%SZ) # before any read, so a comment landing mid-review stays new
   pr=$(gh api "repos/$repo/pulls/$n") || die "could not read #$n"
   head=$(jq -r .head.sha <<<"$pr"); base=$(jq -r .base.ref <<<"$pr")
@@ -154,16 +161,15 @@ record() {
   [ -f "pr-$n/pending" ] || die "run prepare $n first"
   me=$(whoami_gh); at=$(jq -r .at "pr-$n/pending")
   head=$(git -C "pr-$n/src" rev-parse HEAD)
-  review=$(list "repos/$repo/pulls/$n/reviews" | jq -e --arg me "$me" --arg at "$at" \
-    'map(select(.user.login == $me and (.submitted_at // "") >= $at)) | last // empty') \
-    || die "no review by $me on #$n since $at; nothing recorded"
+  # An inline reply also shows up as a review, but with an empty body.
+  review=$(list "repos/$repo/pulls/$n/reviews" | jq -e --arg me "$me" --arg at "$at" --arg head "$head" \
+    'map(select(.user.login == $me and .commit_id == $head and (.submitted_at // "") >= $at and (.body // "") != "")) | last // empty') \
+    || die "no review by $me of #$n at ${head:0:10} since $at; nothing recorded"
   save_state --arg n "$n" --arg head "$head" --arg at "$at" --arg note "$note" --argjson r "$review" \
     '.[$n] = {head: $head, verdict: $r.state, review: $r.id, at: $at, url: $r.html_url, note: $note}'
   rm "pr-$n/pending"
   jq -r --arg n "$n" --arg head "${head:0:10}" --arg note "$note" --arg day "$(date +%F)" \
     '"- \($day) #\($n) \($head) \(.state) \(.html_url) \($note)"' <<<"$review" | tee -a log.md
-  [ "$(jq -r .commit_id <<<"$review")" = "$head" ] \
-    || echo "note: the head moved while you reviewed; #$n comes back as MOVED"
 }
 
 seen() {

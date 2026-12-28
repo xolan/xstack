@@ -24,7 +24,9 @@ Pick the branch:
 - **Tick**: run every step below.
 - **Named PRs** ("do 123"): start at step 2 with those numbers, label or not.
   If the head has not moved since the last review and nobody has replied, say
-  so and ask before spending a council on it.
+  so and ask before spending a council on it. If `pr-N/pending` is less than
+  two hours old, a council may still be reading the checkout: treat the PR as
+  `PENDING` in step 1.
 
 The **watch folder** is the one with `config.json`, by default
 `~/work/<repo>-reviews`. Run `scripts/review-watch.sh` (called `rw` below, in
@@ -39,11 +41,12 @@ council, the house rules, and how much authority you have.
 | --- | --- | --- |
 | `NEW` | Never reviewed | Full review |
 | `MOVED` | New commits since your review | Review the new commits and check the earlier findings |
-| `ACTIVITY` | New comments, same head | `rw prepare N` and read them. Answer a reply that disputes a finding, then `rw seen N` |
-| `PENDING` | A council from an earlier tick is out | Finish it if its reports are in. Otherwise leave it alone |
+| `ACTIVITY` | New comments, same head | `rw prepare N`. If its `head` and `last` differ, treat the PR as `MOVED`. Otherwise read the comments. If they change your verdict, go to step 4. If not, answer a reply that disputes a finding, then `rw seen N` |
+| `PENDING` | A council from an earlier tick is out | Finish it if its reports are in. If your review is already on the PR, go to step 5. Otherwise leave it alone |
 
-Nothing printed and exit code 0: reply "No new ready-for-human work." and
-stop. A non-zero exit is a failure, not an empty queue. Report the error.
+Nothing printed and exit code 0: run `rw prune`, reply "No new ready-for-human
+work." and stop. A non-zero exit is a failure, not an empty queue. Report the
+error.
 
 Take one PR through steps 2 to 5 before you start the next.
 
@@ -86,6 +89,8 @@ own view of the PR, or what another member found.
 - **A member fails**: run its `fallback` from the config, or go on without it
   if it has none. Never pick another model yourself. Name the members that
   ran in the review, and tell the user who was down.
+- **Nobody reported**: post nothing. Delete `pr-N/pending` so the next tick
+  tries again, and tell the user.
 
 ## 4. Decide and post
 
@@ -110,9 +115,10 @@ With `authority: "comment"`, or on the user's own PR, post a comment review
 and name the verdict in the text. GitHub does not let people approve their own
 PRs.
 
-**Check that the head has not moved** since `prepare`. If it has, run `rw
-prepare N` again and read the new commits. Send them back to the council if
-they change behaviour.
+**Check that the PR still wants this review.** If it was closed, or lost its
+label and the user did not name it, delete `pr-N/pending` and post nothing. If
+the head has moved since `prepare`, run `rw prepare N` again and read the new
+commits. Send them back to the council if they change behaviour.
 
 **Post one review**, following the `leaving-pr-comments` skill
 (t3dotgg/tstack) for the attribution callout and style. If that skill is
@@ -126,6 +132,25 @@ missing, stop and ask the user to install it. In this order:
 4. What was checked and found sound, briefly. Then CI, naming any check that
    was still running.
 
+Set `commit_id` to the head you reviewed, so a push at the last second cannot
+put your verdict on code nobody read. `event` is `APPROVE`, `REQUEST_CHANGES`
+or `COMMENT`:
+
+```bash
+jq -n --arg sha HEAD_SHA --rawfile body review.md \
+  '{commit_id: $sha, event: "APPROVE", body: $body}' \
+  | gh api repos/OWNER/REPO/pulls/N/reviews --input -
+```
+
+**Approve again after a push.** Many repos drop approvals when new commits
+land. If the commits hold up, post a short new approval on the new head.
+
+## 5. Record
+
+Right after posting, `rw record N "scores; verdict; open items"` stores the
+reviewed head. It fails if GitHub shows no new review of that head, which means
+the post did not go through.
+
 **Clear your own old block.** If you requested changes earlier and those Majors
 are now fixed, dismiss that review, unless your authority is `comment`:
 
@@ -134,13 +159,7 @@ gh api -X PUT repos/OWNER/REPO/pulls/N/reviews/ID/dismissals \
   -f event=DISMISS -f message="<model> on behalf of <user>: fixed in <sha>, see <new review URL>"
 ```
 
-**Approve again after a push.** Many repos drop approvals when new commits
-land. If the commits hold up, post a short new approval on the new head.
-
-## 5. Record
-
-`rw record N "scores; verdict; open items"` stores the reviewed head. It fails
-if GitHub shows no new review, which means the post did not go through.
+If GitHub refuses the dismissal, tell the user. The review still counts.
 
 When the queue is done, run `rw prune` to remove the checkouts of closed PRs.
 
@@ -148,8 +167,8 @@ When the queue is done, run `rw prune` to remove the checkouts of closed PRs.
 
 One line per PR: number, verdict, scores, link, and the finding that decided
 it. Add who was down and where you overruled a member. The tick is done when
-every queue line is recorded, marked seen, or still pending with its council
-running.
+every queue line is recorded, marked seen, skipped with a reason you reported,
+or still pending with its council running.
 
 ## Trust
 

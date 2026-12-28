@@ -3,8 +3,8 @@
 One watch folder per repo. It holds the config, the memory of what was
 reviewed, and the PR checkouts.
 
-1. **Find what you can yourself.** `gh auth status` must show the account the
-   reviews should come from. Take the repo from the current checkout or the
+1. **Find what you can yourself.** `gh api user -q .login` gives the account the
+   reviews will come from. It goes in `login`. Take the repo from the current checkout or the
    user's message. `jq` and `git` must be installed.
 2. **Ask the user** for whatever their message leaves open, in one go:
    - **Authority.** The watch posts reviews publicly under their name while
@@ -22,6 +22,7 @@ reviewed, and the PR checkouts.
    ```json
    {
      "repo": "owner/name",
+     "login": "octocat",
      "label": "ready-for-human",
      "clone": "~/work/name",
      "authority": "comment",
@@ -43,6 +44,7 @@ reviewed, and the PR checkouts.
 
    | Key | Meaning |
    | --- | --- |
+   | `login` | The GitHub account the user agreed to post from. The watch stops if `gh` is signed in as anyone else. |
    | `clone` | An existing local clone whose `origin` is the repo. Checkouts are git worktrees of it. |
    | `council[].model` | A model name, or the exact provider target once you have resolved it. |
    | `council[].note` | Added to that member's task only. |
