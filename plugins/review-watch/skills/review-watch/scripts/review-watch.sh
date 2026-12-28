@@ -186,7 +186,7 @@ seen() {
   need_pr "${1:-}"
   local n=$1 at head
   at=$(jq -r .at "pr-$n/pending" 2>/dev/null) || at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-  head=$(jq -r --arg n "$n" '.[$n].head // empty' state.json)
+  head=$(last_head "$n")
   [ -n "$head" ] || head=$(gh api "repos/$repo/pulls/$n" -q .head.sha) || die "could not read #$n"
   save_state --arg n "$n" --arg at "$at" --arg head "$head" \
     '.[$n] = ({verdict: "SKIPPED"} + .[$n] + {head: $head, at: $at})'

@@ -46,12 +46,13 @@ stop and ask the user to install it.
 | `ACTIVITY` | New comments, same head | `rw prepare N`. If its `head` and `last` differ, treat the PR as `MOVED`. Otherwise read the comments. If they change your verdict, go to step 4. If not, answer a reply that disputes a finding, then `rw seen N` |
 | `PENDING` | A council from an earlier tick is out | Finish it if its reports are in. If your review is already on the PR, go to step 5. Otherwise leave it alone |
 
-Nothing printed and exit code 0: run `rw prune`, reply "No new ready-for-human
-work." and stop. A non-zero exit is a failure, not an empty queue. Report the
-error.
+Nothing printed on the first read, and exit code 0: run `rw prune`, reply "No
+new ready-for-human work." and stop. A non-zero exit is a failure, not an empty
+queue. Report the error.
 
 Take one PR through steps 2 to 5, then run `rw queue` again to pick the next.
-The list may have changed while the council ran.
+The list may have changed while the council ran. Handle each PR once per tick.
+When nothing else is left, go to step 6.
 
 ## 2. Prepare
 
@@ -167,11 +168,10 @@ gh api -X PUT repos/OWNER/REPO/pulls/N/reviews/ID/dismissals \
 
 If GitHub refuses the dismissal, tell the user. The review still counts.
 
-When the queue is done, run `rw prune` to remove the checkouts of closed PRs.
-
 ## 6. Report
 
-One line per PR: number, verdict, scores, link, and the finding that decided
+Run `rw prune` to remove the checkouts of closed PRs. Then report one line per
+PR: number, verdict, scores, link, and the finding that decided
 it. Add who was down and where you overruled a member. The tick is done when
 every queue line is recorded, marked seen, skipped with a reason you reported,
 or still pending with its council running.
