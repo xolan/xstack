@@ -40,7 +40,7 @@ Link the PR to this thread first.
 ## Updating the branch
 - [rebase] Rebase onto `{base remote}/{base}` and push with `--force-with-lease` tied to the head SHA you observed.
 - [merge] This branch takes its base by merge commit. Merge `{base remote}/{base}` in and push without force, also where a skill says to rebase.
-- [stacked] `{base}` is the branch of PR #{lower number}, and this branch was built on its head `{old lower head}`. If that branch has been rebased since, or was merged, leave the lower PR's old commits behind. A branch that rebases uses `git rebase --onto <base> <the lower head this branch is built on>`. A branch that merges still merges. If the PR diff then shows changes from the lower PR, push nothing and ask {user} for a decision.
+- [stacked] `{base}` is the branch of PR #{lower number}, and this branch was built on its head `{old lower head}`. If that branch has been rebased since, or was merged, a branch that rebases uses `git rebase --onto <base> <the lower head this branch is built on>` to leave the lower PR's old commits behind. A branch that merges still merges, and keeps those commits in its history. If its PR diff then shows changes from the lower PR, push nothing and ask {user} for a decision.
 - Your worktree is on the local branch `pr-fleet/{number}`. The push target is `{head remote} HEAD:{head}`.
 
 ## 1. Modernize

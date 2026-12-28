@@ -165,8 +165,8 @@ Post one ranking, most ready first, without the unranked PRs:
    not behind if the repo requires up-to-date branches
 2. **Waiting on someone else**: only a review, a re-approval or running checks
    are missing
-3. **Work left**: failing checks, conflicts, or findings and requested changes
-   that nobody has handled
+3. **Work left**: failing checks, conflicts, a required update from the base, or
+   findings and requested changes that nobody has handled
 4. **Needs the user**: an open decision, `REWORK`, then `CLOSE`
 
 Inside a group, put the PR with the least left to do first, then the smaller
@@ -203,8 +203,8 @@ three are handled the same way, once per merge.
 4. Wait for the batch with `t3_thread_wait` before you send the next one, but
    not for a thread that is still modernizing for the first time. If another PR
    merges meanwhile, put both in the notices you have not sent yet. Then repeat
-   step 2 for the second merge, from the PRs' current heads, and notify only the
-   threads that still lack it.
+   step 2 for the second merge, from the PRs' current heads, and leave out the
+   threads you have already told about it.
 
 These updates take no slot. A routine one ends without a message to you, so
 read the PR's live state when you need it.
