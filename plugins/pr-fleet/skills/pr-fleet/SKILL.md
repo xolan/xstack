@@ -59,8 +59,8 @@ limit, `gh` stops at 30). Record for each one:
 - which of its files the base has changed since the merge base
 - which files it shares with the other PRs, and which PR it is stacked on
 
-Also collect the repo's own rules for tests, lint, commits and labels, because
-every brief needs them.
+Also collect the repo's own rules for tests, lint, commits and labels, and
+whether it requires up-to-date branches, because every brief needs them.
 
 Done when every PR that is not skipped has every field.
 
@@ -149,8 +149,8 @@ already launched and change the brief for the rest.
 A PR counts as modernized when its thread has pushed the update and reported,
 or has stopped at `REWORK` or `CLOSE`. A PR that is merged or closed along the
 way drops out. Go to step 6 when the queue is empty and every remaining PR you
-gave a thread is modernized. If only answers from the user are missing, tell
-them the ranking waits for those.
+gave a thread is modernized, unless you have already posted the ranking. If only
+answers from the user are missing, tell them the ranking waits for those.
 
 ## 6. Triage
 
@@ -161,7 +161,8 @@ nobody has verified.
 
 Post one ranking, most ready first, without the unranked PRs:
 
-1. **Ready**: approved, required checks green, mergeable, no open findings
+1. **Ready**: approved, required checks green, mergeable, no open findings, and
+   not behind if the repo requires up-to-date branches
 2. **Waiting on someone else**: only a review, a re-approval or running checks
    are missing
 3. **Work left**: failing checks, conflicts, or findings and requested changes
@@ -175,9 +176,9 @@ name their owner.
 For each PR give its link, its thread and exactly what it still waits on,
 including who. Where two PRs share files, say which to merge first.
 
-Then list the PRs that have no review and nobody asked for one, without drafts,
-`REWORK` and `CLOSE`. Offer to request reviewers and ask who. Request them when
-the user has named them.
+Then list the PRs that no person has reviewed or been asked to review, without
+drafts, `REWORK` and `CLOSE`. Bot reviews do not count. Offer to request
+reviewers and ask who. Request them when the user has named them.
 
 All threads keep babysitting after this, the ready ones too. Keep passing on
 messages and handling merges, and rank again when the user asks.
@@ -189,7 +190,7 @@ of a merge from the PR's thread, from the user, or from your own check. All
 three are handled the same way, once per merge.
 
 1. Confirm it: read the PR's state, fetch, and note the merge commit and the
-   files it changed. A PR that closed without merging only drops out.
+   PR's full file list. A PR that closed without merging only drops out.
 2. Pick the threads to notify, only among those you launched: every thread whose
    PR has the branch it merged into as its base, and the thread of a PR stacked
    on the merged one. Leave out threads stopped at `REWORK` or `CLOSE`, and PRs
@@ -197,13 +198,13 @@ three are handled the same way, once per merge.
    thread below them. Queued PRs get the new base when they launch.
 3. Send the notices with `t3_thread_send`, about five at a time, so the threads
    do not run into API rate limits together. Name each PR that merged, its merge
-   commit and the files it changed, and point out files the receiving PR also
-   changes. For a PR stacked on the merged one, add the merged PR's last head
-   and base.
+   commit and its files, and point out files the receiving PR also changes. For
+   a PR stacked on the merged one, add the merged PR's last head and base.
 4. Wait for the batch with `t3_thread_wait` before you send the next one, but
    not for a thread that is still modernizing for the first time. If another PR
-   merges meanwhile, put both in the notices you have not sent yet, then send
-   the threads you already notified the second one.
+   merges meanwhile, put both in the notices you have not sent yet. Then repeat
+   step 2 for the second merge, from the PRs' current heads, and notify only the
+   threads that still lack it.
 
 These updates take no slot. A routine one ends without a message to you, so
 read the PR's live state when you need it.

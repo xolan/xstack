@@ -40,11 +40,11 @@ Link the PR to this thread first.
 ## Updating the branch
 - [rebase] Rebase onto `{base remote}/{base}` and push with `--force-with-lease` tied to the head SHA you observed.
 - [merge] This branch takes its base by merge commit. Merge `{base remote}/{base}` in and push without force, also where a skill says to rebase.
-- [stacked] `{base}` is the branch of PR #{lower number}, and this branch was built on its head `{old lower head}`. If that branch has been rebased since, use `git rebase --onto {base remote}/{base} <the lower head this branch is built on>`, so the lower PR's old commits stay behind.
+- [stacked] `{base}` is the branch of PR #{lower number}, and this branch was built on its head `{old lower head}`. If that branch has been rebased since, or was merged, leave the lower PR's old commits behind. A branch that rebases uses `git rebase --onto <base> <the lower head this branch is built on>`. A branch that merges still merges. If the PR diff then shows changes from the lower PR, push nothing and ask {user} for a decision.
 - Your worktree is on the local branch `pr-fleet/{number}`. The push target is `{head remote} HEAD:{head}`.
 
 ## 1. Modernize
-Load the `modernize` skill and follow it, including its MODERNIZE / REWORK / CLOSE gate. On REWORK or CLOSE, report before pushing anything and stop there. If {user} decides to keep the PR, do what they decided and then the rest of this brief.
+Load the `modernize` skill and follow it, including its MODERNIZE / REWORK / CLOSE gate. On REWORK or CLOSE, turn the PR watch on, report before pushing anything and stop there. Until {user} decides, act only on a merge or close, and tell the coordinator as in part 2. If {user} decides to keep the PR, do what they decided and then the rest of this brief.
 - Update the branch as described above.
 - Correct the PR description where modernizing shows it is untrue.
 - Done when the PR is 0 commits behind `{base}` and mergeable, its intent survived, and nothing that landed on `{base}` was undone.
@@ -52,7 +52,7 @@ Load the `modernize` skill and follow it, including its MODERNIZE / REWORK / CLO
 ## 2. Babysit
 Load the `babysit-pr` skill and follow it from here on.
 - Handle existing and incoming review findings and CI failures. Open findings from before your modernize push still count. Check each one against the updated code. Fix the real ones in the PR, and reply with a written reason to the ones you decline. Name CI failures that also happen on `{base}` and leave those alone.
-- If your push dismissed an approval, post one comment that mentions that approver, names the new head and what changed, and asks them to re-approve. Do the same for a reviewer who requested changes, once you have handled all of them. While such a request is unanswered, do not post another one for a later push.
+- If your push dismissed an approval, post one comment that mentions that approver, names the new head and what changed, and asks them to re-approve. Do the same for a reviewer who requested changes, once you have handled all of them. While a request to someone is unanswered, do not post them another one for a later push.
 - Keep the PR watch on until the PR merges or closes, also when it is ready or waits for {user}, even where a skill says to unwatch. Leave its `until` at `checks`, and end your turn between wakes.
 - Ready means approved, required checks green, mergeable and no open findings. If the repo requires up-to-date branches, a PR that is behind is not mergeable.
 - Send the coordinator one line with `t3_thread_send` when the PR becomes ready, when you need a decision from {user}, and when the PR merges or closes: `#{number} merged <merge commit>` or `#{number} closed`. A PR that is ready again after a routine update is not news.
@@ -66,7 +66,7 @@ On a merge notice, modernize again. If it arrives before your first report, take
 
 - Commits from outside these PRs come without a notice. On any other wake, do the same if the PR conflicts, if new commits on `{base}` touch its files, or if being behind is all that keeps it from being ready.
 - [stacked] The thread of #{lower number} messages you after each push. Treat that as a merge notice. If its branch was rebased, update even when the PR is approved.
-- [stacked] When #{lower number} itself merges, read this PR's base again. GitHub moves it to the lower PR's base when the merged branch is deleted. If it still names the merged branch, ask {user} to delete that branch or change the base, and to tell you when it is done. Then update onto the new base, with `git rebase --onto <new base> <the lower head this branch is built on>` if this branch is rebased. From then on the new base is `{base}` everywhere in this brief, and this PR is no longer stacked on #{lower number}.
+- [stacked] When #{lower number} itself merges, read this PR's base again. GitHub moves it to the lower PR's base when the merged branch is deleted. If it still names the merged branch, ask {user} to delete that branch or change the base, and to tell you when it is done. Then update onto the new base as described under "Updating the branch". From then on the new base is `{base}` everywhere in this brief, and this PR is no longer stacked on #{lower number}.
 
 ## First report
 End your first turn once the modernized branch is pushed, the findings that were already there are handled, and the watch is on. CI can still be running. The coordinator starts the next PR when this turn ends.
