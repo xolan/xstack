@@ -13,6 +13,10 @@ plugins/
     .claude-plugin/plugin.json         # Claude Code plugin manifest
     .codex-plugin/plugin.json          # Codex plugin manifest
     skills/self-review/SKILL.md        # the skill (shared by both)
+  review-watch/
+    .claude-plugin/plugin.json
+    .codex-plugin/plugin.json
+    skills/review-watch/SKILL.md       # plus references/ and scripts/
   fyr-ui/
     .claude-plugin/plugin.json
     .codex-plugin/plugin.json
@@ -22,6 +26,7 @@ plugins/
 | Plugin | What it does |
 |--------|--------------|
 | `self-review` | Blind adversarial council reviews of the current branch/PR/worktree, fixing and re-reviewing until the council is satisfied or every member clears a score gate, then posting a summary to the PR and labeling it `ready-for-human`. Requires `council` and `leaving-pr-comments`. |
+| `review-watch` | Council reviews of other people's PRs labeled `ready-for-human`, one at a time. Posts one review each on your behalf, remembers the reviewed commit, and reviews again when new commits or replies arrive. Requires `leaving-pr-comments`. |
 | `fyr-ui` | Design rules for Fyr's lightkeeper frontend: calm, honest dashboards, widgets, analytics pages and reports built on lightkeeper's own tokens and components, with a build flow, a critique flow and a QA pass. Adapted from [joy-dashboards](https://github.com/masudurui/joy-dashboards-skill) and [dashboard-design](https://github.com/abdiraimov-otabek/dashboard-design-skill) (both MIT). |
 
 ## Requirements
@@ -43,6 +48,9 @@ plugins/
   Elsewhere, the skill uses native subagents and asks you about any member the
   harness can't run.
 
+- `review-watch` uses `leaving-pr-comments` from the same place. Its script needs
+  `gh` (signed in), `jq` and `git`.
+
 ## Install
 
 ### Claude Code
@@ -50,6 +58,7 @@ plugins/
 ```
 /plugin marketplace add xolan/xstack
 /plugin install self-review@xstack
+/plugin install review-watch@xstack
 /plugin install fyr-ui@xstack
 ```
 
@@ -58,6 +67,7 @@ plugins/
 ```bash
 codex plugin marketplace add https://github.com/xolan/xstack.git
 codex plugin add self-review@xstack
+codex plugin add review-watch@xstack
 codex plugin add fyr-ui@xstack
 ```
 
@@ -83,6 +93,13 @@ plugins and their dependencies, and to turn them on or off for each harness.
   `ready-for-human` label. You can
   name a different scope (PR, branch, range, or paths) or different council
   members.
+- **`review-watch`**: say "set up a review watch" in a checkout of the repo. It
+  asks who sits on the council, how often to look, and whether it may approve and
+  request changes under your name or only comment. Then it creates a watch folder
+  (`~/work/<repo>-reviews`) and schedules a tick, if the harness can. Each tick
+  reviews what is new and stays quiet when nothing is. Say "review watch" to run
+  one by hand, or "do 123" for a single PR. The council, house rules and
+  authority live in the watch folder's `config.json`.
 - **`fyr-ui`**: loads on its own when you build, redesign or critique a
   lightkeeper screen (a view, a dashboard widget, an analytics page, a report
   or PDF/email layout), or type `/fyr-ui`. Building runs seven steps, from

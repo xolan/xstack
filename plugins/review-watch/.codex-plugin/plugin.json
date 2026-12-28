@@ -1,0 +1,18 @@
+{
+  "name": "review-watch",
+  "version": "0.1.0",
+  "description": "Review watch: council reviews of other people's PRs labeled ready-for-human. Works through the queue one PR at a time, posts one review each on your behalf, remembers the reviewed commit, and reviews again when new commits or replies arrive. Requires the leaving-pr-comments skill from t3dotgg/tstack.",
+  "author": {
+    "name": "Jonas Svarvaa",
+    "email": "jonas@fyr.ai"
+  },
+  "homepage": "https://github.com/xolan/xstack",
+  "repository": "https://github.com/xolan/xstack.git",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Review Watch",
+    "shortDescription": "Council-review other people's labeled PRs, again on every push",
+    "developerName": "Jonas Svarvaa",
+    "category": "Coding"
+  }
+}

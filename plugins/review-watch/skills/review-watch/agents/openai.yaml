@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Watch"
+  short_description: "Council-review other people's labeled PRs, again on every push"
+  default_prompt: "Use $review-watch to run one tick of the PR review watch."
