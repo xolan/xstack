@@ -4,8 +4,10 @@ One watch folder per repo. It holds the config, the memory of what was
 reviewed, and the PR checkouts.
 
 1. **Find what you can yourself.** `gh api user -q .login` gives the account the
-   reviews will come from. It goes in `login`. Take the repo from the current checkout or the
-   user's message. `jq` and `git` must be installed.
+   reviews will come from. It goes in `login`. Take the repo from the current
+   checkout or the user's message. `jq`, `git` and the `leaving-pr-comments`
+   skill (t3dotgg/tstack) must be installed, and `clone` must be a checkout
+   whose `origin` is that repo.
 2. **Ask the user** for whatever their message leaves open, in one go:
    - **Authority.** The watch posts reviews publicly under their name while
      they are away. `full` lets it approve, request changes, and dismiss its
@@ -53,8 +55,9 @@ reviewed, and the PR checkouts.
    | `ignore` | Logins whose comments never count as activity, such as a review bot on a normal user account. |
 
 4. **Try it.** Run `queue` from the folder and show the user what it lists.
-   Setup is done when it exits 0. A long first list means every tick until it
-   is empty runs councils, so agree with the user where to start.
+   Setup is done when it exits 0. A long first list means councils on every
+   tick until it is empty, so ask the user where to start. `seen N` skips a PR
+   until it gets new commits.
 5. **Schedule it** with whatever the harness has: a scheduled task bound to
    this thread in T3 Code, `/loop 30m` in Claude Code, an automation in Codex.
    Use one short prompt and leave the procedure to the skill:

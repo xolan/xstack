@@ -31,7 +31,9 @@ Pick the branch:
 The **watch folder** is the one with `config.json`, by default
 `~/work/<repo>-reviews`. Run `scripts/review-watch.sh` (called `rw` below, in
 this skill's folder) from there. Read `config.json` first. It names the
-council, the house rules, and how much authority you have.
+council, the house rules, and how much authority you have. Then check that the
+`leaving-pr-comments` skill (t3dotgg/tstack) is available. If it is missing,
+stop and ask the user to install it.
 
 ## 1. Read the queue
 
@@ -48,7 +50,8 @@ Nothing printed and exit code 0: run `rw prune`, reply "No new ready-for-human
 work." and stop. A non-zero exit is a failure, not an empty queue. Report the
 error.
 
-Take one PR through steps 2 to 5 before you start the next.
+Take one PR through steps 2 to 5, then run `rw queue` again to pick the next.
+The list may have changed while the council ran.
 
 ## 2. Prepare
 
@@ -61,7 +64,9 @@ caused it. A check that is still running does not hold up the review.
 
 **Small updates skip the council.** If the new commits only do what your last
 review asked for, or touch only docs, comments or tests, read them yourself
-and go to step 4. Anything that changes behaviour gets a council.
+and go to step 4. Anything that changes behaviour gets a council. So does a
+merge commit whose `git show --remerge-diff <sha>` prints a conflict resolution
+in code.
 
 ## 3. Run the council
 
@@ -84,8 +89,9 @@ own view of the PR, or what another member found.
 - **Wait for every report before you post.** If the harness wakes you when a
   member finishes, end your turn and pick up from there.
 - **Save each report** to `pr-N/<member>-<head10>.md`, using the first ten
-  characters of the head. If a report for this head is already there, reuse
-  it.
+  characters of the head. If a tick was cut off and a report for this
+  head is already there, reuse it. When the user asked for a redo, run the
+  council again.
 - **A member fails**: run its `fallback` from the config, or go on without it
   if it has none. Never pick another model yourself. Name the members that
   ran in the review, and tell the user who was down.
@@ -108,7 +114,7 @@ the user.
 | Situation | Verdict |
 | --- | --- |
 | A Major stands | Request changes |
-| No Major, but a Minor gives users wrong results | Comment |
+| No Major, but a Minor should be fixed before the merge | Comment |
 | Only other Minors and nits, or nothing | Approve |
 
 With `authority: "comment"`, or on the user's own PR, post a comment review
@@ -117,12 +123,12 @@ PRs.
 
 **Check that the PR still wants this review.** If it was closed, or lost its
 label and the user did not name it, delete `pr-N/pending` and post nothing. If
-the head has moved since `prepare`, run `rw prepare N` again and read the new
-commits. Send them back to the council if they change behaviour.
+the head has moved since `prepare`, run `rw prepare N` again. Read the new
+comments and the commits after the `was` head it prints. Send them back to the
+council if they change behaviour.
 
-**Post one review**, following the `leaving-pr-comments` skill
-(t3dotgg/tstack) for the attribution callout and style. If that skill is
-missing, stop and ask the user to install it. In this order:
+**Post one review**, following the `leaving-pr-comments` skill for
+the attribution callout and style. In this order:
 
 1. The verdict and its main reason, then the members and their scores:
    "Council: Claude Opus (8/10) and GPT (7/10)".
@@ -148,8 +154,8 @@ land. If the commits hold up, post a short new approval on the new head.
 ## 5. Record
 
 Right after posting, `rw record N "scores; verdict; open items"` stores the
-reviewed head. It fails if GitHub shows no new review of that head, which means
-the post did not go through.
+reviewed head. If it says there is no review of that head, the post did not go
+through. Any other error: run `record` again, do not post again.
 
 **Clear your own old block.** If you requested changes earlier and those Majors
 are now fixed, dismiss that review, unless your authority is `comment`:
