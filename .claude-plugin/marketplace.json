@@ -15,6 +15,12 @@
       "category": "developer-tools"
     },
     {
+      "name": "review-watch",
+      "source": "./plugins/review-watch",
+      "description": "Review watch: council reviews of other people's PRs labeled ready-for-human. Works through the queue one PR at a time, posts one review each on your behalf, remembers the reviewed commit, and reviews again when new commits or replies arrive. Requires the leaving-pr-comments skill from t3dotgg/tstack.",
+      "category": "developer-tools"
+    },
+    {
       "name": "fyr-ui",
       "source": "./plugins/fyr-ui",
       "description": "Fyr UI: design rules for Fyr's lightkeeper frontend. Calm, honest dashboards, widgets, analytics pages and reports built on lightkeeper's own tokens and components, with a build flow, a critique flow and a QA pass. Adapted from joy-dashboards and dashboard-design (MIT).",
