@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR Fleet"
+  short_description: "Modernize, babysit and rank all your open PRs"
+  default_prompt: "Use $pr-fleet to modernize and babysit all my open PRs in this repo, then rank them by merge readiness."
