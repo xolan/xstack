@@ -2,7 +2,7 @@
   "name": "xstack",
   "owner": {
     "name": "Jonas Svarvaa",
-    "email": "jonas@fyr.ai"
+    "email": "jonassvarvaa@gmail.com"
   },
   "metadata": {
     "description": "Jonas's personal Claude Code + Codex plugin marketplace."
@@ -25,6 +25,12 @@
       "source": "./plugins/fyr-ui",
       "description": "Fyr UI: design rules for Fyr's lightkeeper frontend. Calm, honest dashboards, widgets, analytics pages and reports built on lightkeeper's own tokens and components, with a build flow, a critique flow and a QA pass. Adapted from joy-dashboards and dashboard-design (MIT).",
       "category": "design"
+    },
+    {
+      "name": "pr-fleet",
+      "source": "./plugins/pr-fleet",
+      "description": "PR fleet: one coordinator takes all of your open PRs in a repo, gives each its own thread that modernizes it and then babysits it, a few at a time, and ends with one ranking by merge readiness. Merging stays with you. Requires T3 Code and the modernize, babysit-pr and leaving-pr-comments skills from t3dotgg/tstack.",
+      "category": "developer-tools"
     }
   ]
 }

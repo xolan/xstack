@@ -21,6 +21,10 @@ plugins/
     .claude-plugin/plugin.json
     .codex-plugin/plugin.json
     skills/fyr-ui/SKILL.md             # plus references/ and NOTICE.md
+  pr-fleet/
+    .claude-plugin/plugin.json
+    .codex-plugin/plugin.json
+    skills/pr-fleet/SKILL.md           # plus references/
 ```
 
 | Plugin | What it does |
@@ -28,6 +32,7 @@ plugins/
 | `self-review` | Blind adversarial council reviews of the current branch/PR/worktree, fixing and re-reviewing until the council is satisfied or every member clears a score gate, then posting a summary to the PR and labeling it `ready-for-human`. Requires `council` and `leaving-pr-comments`. |
 | `review-watch` | Council reviews of other people's PRs labeled `ready-for-human`, one at a time. Posts one review each on your behalf, remembers the reviewed commit, and reviews again when new commits or replies arrive. Requires `leaving-pr-comments`. |
 | `fyr-ui` | Design rules for Fyr's lightkeeper frontend: calm, honest dashboards, widgets, analytics pages and reports built on lightkeeper's own tokens and components, with a build flow, a critique flow and a QA pass. Adapted from [joy-dashboards](https://github.com/masudurui/joy-dashboards-skill) and [dashboard-design](https://github.com/abdiraimov-otabek/dashboard-design-skill) (both MIT). |
+| `pr-fleet` | One coordinator takes all of your open PRs in a repo, gives each its own thread that modernizes it and then babysits it, a few at a time, and ends with one ranking by merge readiness. Merging stays with you. Requires T3 Code, `modernize`, `babysit-pr` and `leaving-pr-comments`. |
 
 ## Requirements
 
@@ -42,6 +47,18 @@ plugins/
   ```
   Or install them with [xolkit](#xolkit). Pick the `t3dotgg/tstack/...`
   versions, because other skills on skills.sh have the same names.
+- `pr-fleet` uses three skills from the same repo:
+  [`modernize`](https://github.com/t3dotgg/tstack/tree/main/skills/modernize),
+  [`babysit-pr`](https://github.com/t3dotgg/tstack/tree/main/skills/babysit-pr) and
+  [`leaving-pr-comments`](https://github.com/t3dotgg/tstack/tree/main/skills/leaving-pr-comments).
+  Install them the same way:
+  ```bash
+  cp -R tstack/skills/{modernize,babysit-pr,leaving-pr-comments} ~/.claude/skills/   # Claude Code
+  cp -R tstack/skills/{modernize,babysit-pr,leaving-pr-comments} ~/.codex/skills/    # Codex
+  ```
+  It only runs in [T3 Code](https://github.com/pingdotgg/t3code), with Claude
+  Code or Codex, because every PR gets its own thread. It also needs the GitHub
+  CLI (`gh`), signed in.
 - The default council (Opus and Sonnet at medium effort, GPT Sol and GPT Terra
   at high) spans Claude and OpenAI. That works best in
   [T3 Code](https://github.com/pingdotgg/t3code) via `delegate_task`.
@@ -60,6 +77,7 @@ plugins/
 /plugin install self-review@xstack
 /plugin install review-watch@xstack
 /plugin install fyr-ui@xstack
+/plugin install pr-fleet@xstack
 ```
 
 ### Codex
@@ -69,6 +87,7 @@ codex plugin marketplace add https://github.com/xolan/xstack.git
 codex plugin add self-review@xstack
 codex plugin add review-watch@xstack
 codex plugin add fyr-ui@xstack
+codex plugin add pr-fleet@xstack
 ```
 
 ### xolkit
@@ -107,6 +126,16 @@ plugins and their dependencies, and to turn them on or off for each harness.
   screenshots. Asking "does this look right?" gets a ranked critique:
   honesty first, then salience, hierarchy, house drift, words, polish. The
   lightkeeper codebase wins over the skill where they disagree.
+- **`pr-fleet`**: say "pr fleet", or ask to modernize all your open PRs. The
+  thread you say it in becomes the coordinator. It lists your open PRs, leaves
+  alone any that another thread or schedule already works on, and starts one
+  thread per PR, two modernizing at a time. Each thread rebases (or merges the
+  base in, where the branch already works that way), then stays on its PR and
+  handles reviews and CI until it is ready. When all of them are modernized you
+  get one ranking by merge readiness, with what each PR still waits on.
+  Change the pace or the set in the same message: "pr fleet, 3 at a time, skip
+  the docs PRs, don't rank the migration". It never merges, closes, retargets
+  or labels a PR unless you ask.
 
 ## Update
 
